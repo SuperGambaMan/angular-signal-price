@@ -1,59 +1,81 @@
-# AngularSignalPrice
+# Angular Signals - Price Demo
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.8.
+Proyecto Angular puro (sin backend) para explicar `signal`, `computed` y `effect`, incluyendo el caso de fallo cuando se usa un flag no reactivo (`autoUpdate = false`) como en el video.
 
-## Development server
+## Que incluye
 
-To start a local development server, run:
+- `signal` writable: `price`, `quantity`, `autoUpdate`
+- `computed` correcto: `total`
+- `computed` roto intencionalmente: `brokenTotal`
+- `effect`: logging reactivo en consola para observar recalculos
 
-```bash
-ng serve
-```
+## Estructura principal
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- `src/app/app.ts`: logica de signals y handlers
+- `src/app/app.html`: UI de la demo
+- `src/app/app.css`: estilos
+- `src/app/app.spec.ts`: pruebas unitarias del caso roto y el caso correcto
+- `docs/excalidraw-guide.md`: guia para el diagrama en Excalidraw
+- `docs/video-script.md`: guion sugerido para el video explicativo
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Como ejecutar
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+Abrir `http://localhost:4200/`.
 
-To build the project run:
+## Como probar
 
 ```bash
-ng build
+npm test -- --run
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Por que falla el caso de `autoUpdate = false`
 
-## Running unit tests
+En el caso roto, `legacyAutoUpdate` es un boolean normal, no un signal.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+`brokenTotal` hace esto:
 
-```bash
-ng test
+```ts
+brokenTotal = computed(() => {
+  if (this.legacyAutoUpdate) {
+    return this.price() * this.quantity();
+  }
+  return 0;
+});
 ```
 
-## Running end-to-end tests
+Cuando `legacyAutoUpdate` esta en `false`, el `computed` retorna `0` sin leer `quantity()`. Por eso, **no registra dependencia con `quantity`**. Luego cambias `quantity`, pero ese `computed` no se invalida.
 
-For end-to-end (e2e) testing, run:
+## Como hacerlo funcionar
 
-```bash
-ng e2e
+### Opcion recomendada
+
+Hacer reactivo el flag:
+
+```ts
+autoUpdate = signal(false);
+
+total = computed(() => {
+  if (this.autoUpdate()) {
+    return this.price() * this.quantity();
+  }
+  return 0;
+});
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Al cambiar `autoUpdate` a `true`, el `computed` se reejecuta y registra las dependencias que correspondan.
 
-## Additional Resources
+### Opcion alternativa
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Mantener el flag no reactivo y recalcular manualmente (menos idiomatico en Signals).
+
+## Entregables solicitados
+
+1. Repositorio GitHub del alumno con este proyecto.
+2. Diagrama en Excalidraw (usar `docs/excalidraw-guide.md`).
+3. Video explicativo (usar `docs/video-script.md`).
+4. Respuesta tecnica: incluida en este README y en la UI de la app.

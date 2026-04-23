@@ -8,16 +8,34 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('crea el componente', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('demuestra el fallo: brokenTotal queda en 0 si el flag no es signal', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, angular-signal-price');
+    const app = fixture.componentInstance;
+
+    expect(app.brokenTotal()).toBe(0);
+
+    app.plus();
+
+    expect(app.legacyAutoUpdate).toBe(true);
+    expect(app.quantity()).toBe(2);
+    expect(app.brokenTotal()).toBe(0);
+  });
+
+  it('recalcula total cuando autoUpdate es signal', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+
+    expect(app.total()).toBe(0);
+
+    app.plus();
+
+    expect(app.autoUpdate()).toBe(true);
+    expect(app.total()).toBe(200);
   });
 });
