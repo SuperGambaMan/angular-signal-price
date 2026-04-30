@@ -73,9 +73,3 @@ Al cambiar `autoUpdate` a `true`, el `computed` se reejecuta y registra las depe
 
 Mantener el flag no reactivo y recalcular manualmente (menos idiomatico en Signals).
 
-## Entregables solicitados
-
-1. Repositorio GitHub del alumno con este proyecto.
-2. Diagrama en Excalidraw (usar `docs/excalidraw-guide.md`).
-3. Video explicativo (usar `docs/video-script.md`).
-4. Respuesta tecnica: incluida en este README y en la UI de la app.
